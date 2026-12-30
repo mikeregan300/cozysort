@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#eaf1e6"><title>Cozy Sort</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main class="game">
+<header><div class="brand"><span class="brand-icon">✿</span><div><h1>Cozy Sort</h1><p id="levelName">Level 1 · A little tidy-up</p></div></div><div class="actions"><button id="help" aria-label="How to play">?</button><button id="restart" aria-label="Restart level" title="Restart level">↻</button></div></header>
+<div class="progress-row"><span id="progressText">0 of 24 sorted</span><div class="level-dots"><span id="dot1" class="current">1</span><span id="dot2">2</span></div></div><div class="progress-track"><div id="progress"></div></div>
+<section class="targets" id="targets" aria-label="Collection targets"></section>
+<section class="tray-panel" id="trayPanel"><div class="tray-title"><span>Holding tray</span><span id="trayCount">5 free slots</span></div><div class="tray" id="tray" aria-label="Temporary storage"></div></section>
+<section class="board-wrap" aria-label="Cluttered tabletop"><svg id="board" viewBox="0 0 390 510" preserveAspectRatio="xMidYMid meet" aria-label="Tap household objects to collect them"></svg><div id="empty" hidden>All tidy! ✨</div></section>
+<footer id="tip">Tap matching items. Other items go into the tray.</footer>
+</main>
+<dialog id="modal"><div class="modal-inner" id="modalContent"></div></dialog>
+<script type="module" src="game.js"></script>
+</body></html>
