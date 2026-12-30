@@ -1,5 +1,5 @@
 import {art,picture} from './art.js';
-import {levels,fresh,choose} from './model.js';
+import {levels,fresh,choose,isAvailable} from './model.js?v=2';
 const $=id=>document.getElementById(id);
 const board=$('board'),modal=$('modal'),content=$('modalContent');
 let state=fresh(0),busy=false,epoch=0;
@@ -15,9 +15,9 @@ function render(){
  const free=5-state.tray.length;
  $('trayCount').textContent=free===1?'1 free slot':free+' free slots';
  $('trayPanel').className='tray-panel'+(free<=1?' danger':free===2?' warn':'');
- board.innerHTML='<defs><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="1.8" dy="4" stdDeviation="2.5" flood-color="#57321c" flood-opacity=".34"/></filter></defs>'+level.pieces.filter(p=>state.remaining.includes(p.id)).map(p=>'<g class="piece" data-id="'+p.id+'" aria-label="'+art[p.type][0]+'" role="button" tabindex="0" transform="translate('+p.x+' '+p.y+') rotate('+p.angle+') scale('+(p.size/100)+') translate(-50 -50)" filter="url(#shadow)">'+art[p.type][1]+'</g>').join('');
+ board.innerHTML='<defs><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="1.8" dy="4" stdDeviation="2.5" flood-color="#57321c" flood-opacity=".34"/></filter></defs>'+level.pieces.filter(p=>state.remaining.includes(p.id)).map(p=>{const ready=isAvailable(state,p.id);return '<g class="piece '+(ready?'ready':'buried')+'" data-id="'+p.id+'" aria-label="'+art[p.type][0]+(ready?'':' — buried beneath another item')+'" role="button" tabindex="'+(ready?'0':'-1')+'" aria-disabled="'+(!ready)+'" transform="translate('+p.x+' '+p.y+') rotate('+p.angle+') scale('+(p.size/100)+') translate(-50 -50)" filter="url(#shadow)">'+art[p.type][1]+'</g>';}).join('');
  $('empty').hidden=state.remaining.length!==0;
- $('tip').textContent=free<=1?'Careful! Find a matching item before the tray fills.':'Tap matching items. Other items go into the tray.';
+ $('tip').textContent=free<=1?'Careful! Find a matching item before the tray fills.':'Remove top objects to uncover the buried items.';
 }
 function show(html){content.innerHTML=html;if(!modal.open)modal.showModal();}
 function start(index){epoch++;busy=false;state=fresh(index);if(modal.open)modal.close();render();}
@@ -41,7 +41,13 @@ function fly(type,from,to){
 }
 async function pick(pieceEl){
  if(busy||modal.open||!pieceEl)return;
- const id=Number(pieceEl.dataset.id),result=choose(state,id);if(!result)return;
+ const id=Number(pieceEl.dataset.id);
+ if(!isAvailable(state,id)){
+  $('tip').textContent='Buried! Remove the items on top of this pile first.';
+  pieceEl.classList.remove('blocked-feedback');void pieceEl.getBoundingClientRect();pieceEl.classList.add('blocked-feedback');
+  return;
+ }
+ const result=choose(state,id);if(!result)return;
  const mark=epoch;busy=true;const piece=levels[state.index].pieces.find(p=>p.id===id);
  const dest=$(result.destination.kind==='target'?'target'+result.destination.index:'slot'+result.destination.index);
  const animation=fly(piece.type,pieceEl,dest);pieceEl.style.visibility='hidden';
@@ -57,6 +63,6 @@ async function pick(pieceEl){
 board.addEventListener('click',e=>pick(e.target.closest('.piece')));
 board.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target.closest('.piece'));}});
 $('restart').onclick=()=>start(state.index);
-$('help').onclick=()=>{if(busy)return;show('<div class="big">✿</div><h2>Let’s tidy up</h2><p>Tap the objects shown in the three boxes above the table. Other objects go into the five-slot holding tray.</p><p>Finish a box to reveal a new target. Matching items in your tray are moved automatically. Keep a free slot until the table is clear!</p><button id="resume">Let’s play</button>');$('resume').onclick=()=>modal.close();};
+$('help').onclick=()=>{if(busy)return;show('<div class="big">✿</div><h2>Let’s tidy up</h2><p>Collect the items shown in the three target boxes. Items buried in a pile cannot be picked up until the items above them are removed. Other items occupy the five-slot holding tray.</p><p>Finish a box to reveal a new target. Matching items in your tray are moved automatically. Keep a free slot until the table is clear!</p><button id="resume">Let’s play</button>');$('resume').onclick=()=>modal.close();};
 modal.addEventListener('cancel',e=>{e.preventDefault();if(state.status==='playing')modal.close()});
 render();
