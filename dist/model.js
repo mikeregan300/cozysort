@@ -8,7 +8,15 @@ const easyRoute=[4,5,0,0,0,0,1,1,1,1,2,2,2,2,4,3,3,3,3,4,4,5,5,6,6,6,5,6,7,7,7,7
 const hardRoute=[0,0,0,1,1,2,2,3,3,8,0,1,2,3,4,0,1,1,4,4,5,5,8,8,0,1,2,2,3,6,2,4,6,6,7,7,3,3,4,4,5,5,5,6,9,9,5,6,8,9,6,8,9,7,7,7,7,8,9,9];
 const easyAnchors=[[78,77],[217,79],[316,152],[114,211],[254,257],[70,350],[194,374],[310,434]];
 const hardAnchors=[[70,70],[191,72],[313,75],[111,182],[264,173],[61,286],[195,277],[321,300],[111,421],[261,427]];
-function makeLevel(name,types,piles,route,anchors,hard){
+const studioTypes=["mug","apple","cookie","book","phone","keys","banana","duck","bottle","car","pencil","glasses","donut","watch"];
+const playroomTypes=["controller","teddy","headphones","phone","watch","glasses","sock","brush","scissors","pencil","book","duck","bottle","car","donut","apple"];
+const studioPiles=[["book","mug","mug","apple","cookie","book","phone"],["phone","mug","mug","apple","apple","cookie","book"],["keys","mug","apple","apple","cookie","cookie","phone"],["banana","mug","apple","cookie","cookie","book","phone"],["book","car","pencil","book","phone","keys","banana"],["phone","keys","banana","duck","bottle","car","glasses"],["keys","keys","banana","banana","duck","bottle","glasses"],["duck","watch","duck","bottle","car","pencil","glasses"],["bottle","keys","banana","duck","bottle","pencil","donut"],["car","watch","donut","car","pencil","glasses","donut"],["pencil","duck","bottle","car","pencil","glasses","donut"],["glasses","donut","donut","watch","watch","watch","watch"]];
+const playroomPiles=[["phone","controller","controller","teddy","headphones","headphones","phone","watch"],["watch","controller","controller","teddy","teddy","headphones","phone","watch"],["glasses","controller","controller","teddy","teddy","headphones","headphones","phone"],["sock","controller","teddy","teddy","headphones","headphones","phone","watch"],["phone","pencil","book","duck","phone","watch","glasses","sock"],["watch","glasses","sock","brush","scissors","pencil","bottle","car"],["glasses","glasses","sock","brush","scissors","book","bottle","car"],["brush","watch","glasses","sock","brush","book","bottle","donut"],["scissors","glasses","sock","brush","scissors","duck","bottle","donut"],["pencil","sock","brush","scissors","pencil","duck","bottle","donut"],["book","duck","brush","scissors","pencil","duck","bottle","donut"],["duck","donut","scissors","pencil","book","apple","car","apple"],["bottle","car","donut","pencil","book","apple","car","apple"],["car","book","apple","donut","duck","apple","car","apple"]];
+const studioRoute=[0,1,2,3,0,1,2,3,0,1,1,2,3,0,1,2,2,3,0,1,2,3,4,4,4,4,0,3,1,5,4,0,2,3,6,8,8,5,4,6,6,8,5,4,6,7,10,7,10,7,5,8,6,10,7,5,8,6,9,9,9,9,10,7,5,9,10,7,8,11,9,10,5,6,7,11,8,9,10,11,11,11,11,11];
+const playroomRoute=[0,1,2,3,0,1,2,3,0,1,2,1,2,3,0,1,2,3,2,3,0,1,2,3,0,4,4,4,4,4,0,1,3,2,5,7,7,4,0,1,3,6,8,5,8,7,4,6,9,9,8,5,6,7,4,10,10,9,10,8,5,6,7,11,11,11,9,10,6,8,5,12,12,12,11,12,9,10,5,13,13,11,12,6,7,13,13,13,8,9,10,11,12,13,5,6,7,8,9,10,11,12,13,5,6,7,8,9,10,13,11,12];
+const studioAnchors=[[65,68],[194,75],[322,68],[87,188],[224,185],[329,190],[53,306],[184,300],[315,308],[75,428],[205,424],[321,437]];
+const playroomAnchors=[[66,64],[194,62],[320,69],[49,177],[145,174],[244,180],[341,174],[73,296],[197,299],[319,291],[50,423],[145,432],[242,421],[337,430]];
+function makeLevel(name,types,piles,route,anchors,hard,theme,baseSize=hard?106:111){
  const pieces=piles.flatMap((pile,pileIndex)=>pile.map((type,depth)=>{
   const [cx,cy]=anchors[pileIndex];
   // A compact, irregular stack: offset deeper layers enough for edges to peek out.
@@ -16,15 +24,20 @@ function makeLevel(name,types,piles,route,anchors,hard){
   const radius=depth===0?0:Math.min(hard?24:26,8+depth*4);
   return {id:pileIndex*10+depth,type,pile:pileIndex,depth,
    x:Math.round(cx+Math.cos(turn)*radius),y:Math.round(cy+Math.sin(turn)*radius),
-   angle:((pileIndex*41+depth*57+19)%95)-47,size:(hard?106:111)+(pileIndex*13+depth*11)%17};
+   angle:((pileIndex*41+depth*57+19)%95)-47,size:baseSize+(pileIndex*13+depth*11)%17};
  }));
  const totals=Object.fromEntries(types.map(t=>[t,pieces.filter(p=>p.type===t).length]));
  const cursor=piles.map(()=>0),witness=route.map(pile=>pile*10+cursor[pile]++);
  const rank=new Map(witness.map((id,i)=>[id,i]));
  pieces.sort((a,b)=>rank.get(b.id)-rank.get(a.id));
- return {name,types,totals,pieces,witness,piles};
+ return {name,theme,types,totals,pieces,witness,piles};
 }
-export const levels=[makeLevel('Hidden beneath',easyTypes,easyPiles,easyRoute,easyAnchors,false),makeLevel('Deep clutter',hardTypes,hardPiles,hardRoute,hardAnchors,true)];
+export const levels=[
+ makeLevel('Kitchen table',easyTypes,easyPiles,easyRoute,easyAnchors,false,'wood'),
+ makeLevel('Cozy study',hardTypes,hardPiles,hardRoute,hardAnchors,true,'study'),
+ makeLevel('Marble island',studioTypes,studioPiles,studioRoute,studioAnchors,true,'marble',96),
+ makeLevel('Playroom rug',playroomTypes,playroomPiles,playroomRoute,playroomAnchors,true,'rug',88)
+];
 export function isAvailable(state,id){
  if(state.status!=='playing'||!state.remaining.includes(id))return false;
  const pieces=levels[state.index].pieces,piece=pieces.find(p=>p.id===id);

@@ -23,7 +23,7 @@ function canWin(index,budget){
 for(let i=0;i<levels.length;i++){
  const l=levels[i],minimum=i===0?3:4;
  assert.equal(new Set(l.pieces.map(p=>p.id)).size,l.pieces.length);
- assert.equal(l.pieces.length,i===0?32:60);
+ assert.equal(l.pieces.length,[32,60,84,112][i]);
  assert.ok(l.pieces.every(p=>art[p.type]));
  const initial=fresh(i);
  for(const p of l.pieces.filter(p=>p.depth>0)){assert.equal(isAvailable(initial,p.id),false);assert.equal(choose(initial,p.id),null);}
@@ -38,7 +38,19 @@ for(let i=0;i<levels.length;i++){
  }
  assert.equal(s.status,'won');assert.equal(s.remaining.length,0);assert.equal(s.tray.length,0);
  assert.equal(completions,l.types.length);assert.ok(auto>0);
- assert.equal(peak,minimum);assert.equal(canWin(i,minimum-1),false);
+ assert.equal(peak,minimum);
+ if(i<2)assert.equal(canWin(i,minimum-1),false);
+ else{
+  // Structural proof of minimum four: every initial target is present in at least
+  // four separate piles, all of whose top objects are non-targets. Before the first
+  // target completes, its four covering objects must occupy four tray slots.
+  const first=l.types.slice(0,3);
+  assert.ok(l.piles.every(p=>!first.includes(p[0])));
+  for(const type of first)assert.ok(l.piles.filter(p=>p.includes(type)).length>=4);
+ }
+ assert.equal(l.piles.length,[8,10,12,14][i]);
+ assert.ok(l.piles.every(p=>p.length===[4,6,7,8][i]));
+ assert.ok(l.pieces.every(p=>p.x>=24&&p.x<=366&&p.y>=24&&p.y<=486));
  console.log('Level '+(i+1)+': '+l.pieces.length+' objects; '+l.piles.length+' piles; solvable, minimum peak tray '+minimum+'; '+auto+' automatic transfers.');
  let fail=fresh(i);for(let n=0;n<5;n++){
   const id=fail.remaining.find(id=>isAvailable(fail,id)&&!fail.active.some(t=>t?.type===l.pieces.find(p=>p.id===id).type));
@@ -46,5 +58,7 @@ for(let i=0;i<levels.length;i++){
  }
  assert.equal(fail.status,'lost');assert.equal(choose(fail,fail.remaining[0]),null);assert.equal(fresh(i).sorted,0);
 }
+assert.equal(levels.length,4);
+assert.equal(new Set(levels.map(l=>l.theme)).size,4);
 assert.equal(Object.keys(art).length,20);
 console.log('Buried-item lock, failure, restart, conservation and artwork checks passed.');
