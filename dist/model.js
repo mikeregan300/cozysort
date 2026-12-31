@@ -1,12 +1,12 @@
 // Fixed layered piles. Each pile is authored from top to bottom.
 // Draw order is the reverse of a validated winning sequence, so its next piece is always on top.
-const easyTypes=['mug','apple','book','phone','banana','keys','cookie','duck'];
+const easyTypes=["mug","apple","book","phone","banana","keys","cookie","duck","bottle","glasses"];
 const hardTypes=['headphones','glasses','donut','scissors','pencil','brush','car','bottle','sock','watch','controller','teddy'];
-const easyPiles=[["phone","mug","mug","book"],["banana","mug","apple","book"],["keys","apple","mug","phone"],["cookie","book","apple","banana"],["apple","phone","banana","keys"],["book","keys","cookie","duck"],["duck","phone","banana","keys"],["cookie","duck","duck","cookie"]];
+const easyPiles=[["banana","duck","glasses"],["phone","book"],["phone","glasses","banana","keys"],["banana"],["duck","book","bottle"],["glasses","duck","apple","cookie"],["phone","bottle"],["apple","banana","duck"],["cookie","mug","apple","keys"],["banana","mug"],["apple","glasses","mug"],["mug","bottle","bottle"],["phone","book"],["duck","mug","cookie"],["keys","keys","bottle"],["cookie","apple","phone","cookie"],["book","glasses"],["book","keys"]];
 const hardPiles=[["scissors","headphones","headphones","pencil","brush","car"],["scissors","headphones","pencil","brush","glasses","car"],["scissors","headphones","pencil","car","donut","bottle"],["scissors","headphones","pencil","car","watch","bottle"],["pencil","glasses","glasses","bottle","sock","teddy"],["brush","glasses","controller","bottle","sock","watch"],["car","donut","donut","sock","watch","controller"],["bottle","donut","teddy","sock","watch","controller"],["scissors","brush","brush","watch","controller","teddy"],["sock","glasses","donut","controller","teddy","teddy"]];
-const easyRoute=[4,5,0,0,0,0,1,1,1,1,2,2,2,2,4,3,3,3,3,4,4,5,5,6,6,6,5,6,7,7,7,7];
+const easyRoute=[7,10,11,16,17,0,1,1,4,4,12,12,2,6,2,15,15,15,2,3,7,9,2,9,14,14,17,8,8,8,8,15,5,5,5,0,5,7,13,4,6,11,11,13,13,0,10,10,14,16];
 const hardRoute=[0,0,0,1,1,2,2,3,3,8,0,1,2,3,4,0,1,1,4,4,5,5,8,8,0,1,2,2,3,6,2,4,6,6,7,7,3,3,4,4,5,5,5,6,9,9,5,6,8,9,6,8,9,7,7,7,7,8,9,9];
-const easyAnchors=[[78,77],[217,79],[316,152],[114,211],[254,257],[70,350],[194,374],[310,434]];
+const easyAnchors=[[150,145],[400,140],[698,152],[817,290],[143,395],[360,325],[628,368],[778,506],[110,620],[290,566],[475,596],[640,675],[815,788],[145,855],[355,849],[520,920],[726,1005],[300,1104]];
 const hardAnchors=[[70,70],[191,72],[313,75],[111,182],[264,173],[61,286],[195,277],[321,300],[111,421],[261,427]];
 const studioTypes=["mug","apple","cookie","book","phone","keys","banana","duck","bottle","car","pencil","glasses","donut","watch"];
 const playroomTypes=["controller","teddy","headphones","phone","watch","glasses","sock","brush","scissors","pencil","book","duck","bottle","car","donut","apple"];
@@ -33,7 +33,7 @@ function makeLevel(name,types,piles,route,anchors,hard,theme,baseSize=hard?106:1
  return {name,theme,types,totals,pieces,witness,piles};
 }
 export const levels=[
- makeLevel('Kitchen table',easyTypes,easyPiles,easyRoute,easyAnchors,false,'wood'),
+ {...makeLevel('Sunny apartment',easyTypes,easyPiles,easyRoute,easyAnchors,false,'apartment',78),room:{width:900,height:1200}},
  makeLevel('Cozy study',hardTypes,hardPiles,hardRoute,hardAnchors,true,'study'),
  makeLevel('Marble island',studioTypes,studioPiles,studioRoute,studioAnchors,true,'marble',96),
  makeLevel('Playroom rug',playroomTypes,playroomPiles,playroomRoute,playroomAnchors,true,'rug',88)

@@ -16,3 +16,19 @@
  background-color:#dfc3bb;background-image:repeating-linear-gradient(45deg,#f7e5dc88 0 14px,transparent 15px 36px),repeating-linear-gradient(-45deg,#ab73732b 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#fff4e73b 0 2px,transparent 2px 5px);border-color:#b88584;box-shadow:inset 0 2px 12px #6e42464d,0 3px 0 #b17b7c}
 .game[data-theme="study"]{background:#e8f0ef}.game[data-theme="marble"]{background:#f0eee6}.game[data-theme="rug"]{background:#f4e9e4}
 @media(max-height:730px){.level-dots button{width:30px;height:29px}}
+
+/* Searchable room: the board is a clipped camera, never a page scroll container. */
+.board-wrap[data-theme="apartment"]{background:#dfbc93;border-color:#a98462;box-shadow:inset 0 2px 11px #755b45,0 3px 0 #ba9271}
+.board-wrap[data-theme="apartment"] #board{cursor:grab;touch-action:none;overflow:hidden}
+.board-wrap[data-theme="apartment"] #board:active{cursor:grabbing}
+#roomControls{position:absolute;inset:0;pointer-events:none;z-index:2}
+#roomControls[hidden]{display:none!important}
+#hint,#roomMap{pointer-events:auto;position:absolute;border:1px solid #46795a80;background:#f8fff1e8;box-shadow:0 2px 7px #2e493a30;color:#28543d;border-radius:12px}
+#hint{bottom:9px;left:9px;padding:10px 12px;min-height:40px;font-weight:850;font-size:14px}
+#hint:disabled{opacity:.55;cursor:default}
+#roomMap{right:9px;bottom:9px;padding:4px;width:67px;height:88px}
+#roomMap svg{width:100%;height:100%;display:block;border-radius:7px;pointer-events:none}
+#board .hinted{animation:hint-pulse 1s ease-in-out 4;filter:drop-shadow(0 0 7px #fff5a0) drop-shadow(0 0 4px #407b46)}
+@keyframes hint-pulse{50%{opacity:.5;filter:drop-shadow(0 0 12px #e7f770) drop-shadow(0 0 5px #387a4a)}}
+.game[data-theme="apartment"]{background:#f2efe3}
+@media(max-height:730px){#roomMap{width:56px;height:73px}#hint{min-height:36px;padding:8px 10px}}
